@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Умный клик · Информатика 5 класс | Геймификация обучения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+
+        /* анимированный градиентный фон */
+        .bg-glow {
+            position: fixed;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background: radial-gradient(circle at 30% 40%, rgba(56, 189, 248, 0.15), rgba(2, 84, 132, 0.05));
+            z-index: -2;
+            pointer-events: none;
+            animation: slowDrift 28s infinite alternate;
+        }
+        @keyframes slowDrift {
+            0% { transform: translate(0%, 0%) scale(1);}
+            100% { transform: translate(3%, 2%) scale(1.05);}
+        }
+        
+        /* стеклянный контейнер */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+        }
+
+        /* хедер — футуристичный стиль */
+        .neo-header {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 64px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-icon {
+            font-size: 2.4rem;
+            filter: drop-shadow(0 0 8px #38bdf8);
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 0 #38bdf8; }
+            50% { text-shadow: 0 0 8px #38bdf8; }
+            100% { text-shadow: 0 0 0 #38bdf8; }
+        }
+        .logo h1 {
+            background: linear-gradient(120deg, #ffffff, #7dd3fc, #38bdf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            list-style: none;
+        }
+        .nav-link {
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 100px;
+            background: rgba(255,255,250,0.05);
+            backdrop-filter: blur(8px);
+            color: #cbd5e1;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+        .nav-link:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -8px #38bdf870;
+        }
+
+        .user-info {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 4px 20px 4px 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        .avatar-modern {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #f97316, #facc15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 5px 12px #00000030;
+        }
+        .role-chip {
+            background: #0f172a;
+            color: #facc15;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 1px solid #facc1530;
+        }
+        button {
+            background: #2c3e66;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            font-family: inherit;
+        }
+        .btn-glow {
+            background: linear-gradient(100deg, #0f2b3d, #1e4b6e);
+            border: 1px solid #38bdf860;
+        }
+        .btn-glow:hover {
+            background: #1e5a85;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -6px #0ea5e9;
+        }
+
+        /* карточки тем — неоновая эстетика */
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-top: 28px;
+        }
+        .topic-card {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 15px 25px -15px black;
+        }
+        .topic-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: #facc15;
+            background: rgba(30, 41, 59, 0.85);
+            box-shadow: 0 25px 35px -12px #00000080;
+        }
+        .topic-icon {
+            font-size: 58px;
+            filter: drop-shadow(0 4px 8px #facc1540);
+        }
+        .progress-bar {
+            background: #1e293b;
+            border-radius: 60px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 18px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #facc15, #f97316);
+            width: 0%;
+            height: 100%;
+            border-radius: 60px;
+        }
+
+        /* игровая зона */
+        .game-arena {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            border: 1px solid #38bdf860;
+            padding: 32px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin: 28px 0;
+        }
+        .opt-btn {
+            background: linear-gradient(105deg, #1e293b, #0f172a);
+            padding: 18px;
+            border-radius: 60px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.15s linear;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+        .opt-btn:hover {
+            background: #334155;
+            transform: scale(0.97);
+            border-color: #facc15;
+        }
+        .opt-correct {
+            background: linear-gradient(145deg, #15803d, #166534);
+            color: white;
+            border: none;
+        }
+        .opt-incorrect {
+            background: #b91c1c;
+            color: white;
+            border: none;
+        }
+        .explanation-card {
+            background: #0f172a;
+            border-radius: 40px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 6px solid #facc15;
+            display: none;
+        }
+        .explanation-card.show {
+            display: block;
+        }
+
+        /* стеклянные панели админа/учителя */
+        .glass-panel-modern {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 40px;
+            padding: 28px;
+            border: 1px solid #38bdf830;
+            margin-bottom: 28px;
+        }
+        .student-card-neo {
+            background: #1e293b;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 8px solid #f97316;
+        }
+        input, select {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 10px 18px;
+            border-radius: 48px;
+            color: white;
+            font-family: inherit;
+            margin: 5px;
+        }
+        button {
+            background: #2c3e66;
+        }
+        .btn-warning {
+            background: #f97316;
+            color: #0f172a;
+        }
+        .pagination {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 25px 0 10px;
+        }
+        .page-dot {
+            width: 42px;
+            height: 42px;
+            background: #1e293b;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .page-dot.active {
+            background: #facc15;
+            color: #0f172a;
+            box-shadow: 0 0 10px #facc15;
+        }
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .code-chip {
+            background: #facc1520;
+            border: 1px dashed #facc15;
+            font-family: monospace;
+            font-size: 1.2rem;
+            padding: 6px 18px;
+            border-radius: 48px;
+            letter-spacing: 1px;
+        }
+        @media (max-width: 700px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .neo-header { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="container">
+    <header class="neo-header">
+        <div class="logo">
+            <div class="logo-icon">🧠⚡</div>
+            <h1>Умный клик · ИНФОМИР</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a class="nav-link" data-screen="welcome">🏠 Главная</a></li>
+                <li><a class="nav-link" data-screen="topics">📚 Темы</a></li>
+                <li><a class="nav-link" data-screen="profile">👤 Профиль</a></li>
+                <li><a class="nav-link" data-screen="lessons">📖 Уроки</a></li>
+                <li id="teacherNavItem" style="display: none;"><a class="nav-link" data-screen="teacher">👩‍🏫 Мой класс</a></li>
+                <li id="adminNavItem" style="display: none;"><a class="nav-link" data-screen="admin">⚙️ Редактор</a></li>
+            </ul>
+        </nav>
+        <div class="user-info">
+            <div class="avatar-modern" id="userAvatar">👤</div>
+            <span id="userNameDisplay">Гость</span>
+            <span id="roleBadge" class="role-chip" style="display: none;"></span>
+            <button class="logout-btn" id="logoutBtn" style="display: none;">🚪 Выйти</button>
+            <button id="authOpenBtn" style="background:#facc15; color:#0f172a;">🔑 Вход</button>
+        </div>
+    </header>
+
+    <!-- WELCOME -->
+    <section id="welcome" class="screen active">
+        <div class="glass-panel-modern" style="text-align: center;">
+            <h1 style="font-size: 2.6rem;">🧠 Добро пожаловать в Умный клик!</h1>
+            <p style="font-size: 1.2rem; margin: 20px 0;">Изучай информатику с ИИ-подсказками, соревнуйся с классом и становись экспертом 💡</p>
+            <div id="welcomeAuthBlock" style="max-width: 450px; margin: 30px auto;">
+                <div style="background: #0f172a; border-radius: 2rem; padding: 30px; border: 1px solid #38bdf8;">
+                    <h3>🚀 Вход в платформу</h3>
+                    <input type="text" id="loginUsername" placeholder="Логин" style="width:100%; margin: 10px 0">
+                    <input type="password" id="loginPassword" placeholder="Пароль" style="width:100%; margin: 10px 0">
+                    <div id="authError" style="color:#f97316"></div>
+                    <button id="doLoginBtn" style="margin: 8px 5px;">Войти</button>
+                    <button id="doRegisterBtn" class="btn-warning">Регистрация (ученик)</button>
+                    <hr style="margin: 18px 0; border-color:#334155">
+                    <p style="font-size:12px">👑 admin / admin123 &nbsp;&nbsp; 👩‍🏫 teacher / teach123</p>
+                </div>
+            </div>
+            <div class="topics-grid" id="previewTopics" style="margin-top: 20px"></div>
+        </div>
+    </section>
+
+    <section id="topics" class="screen"><h2 style="font-size: 2rem;">📚 Выбери тему для тренировки</h2><div class="topics-grid" id="topicsGrid"></div></section>
+    
+    <section id="game" class="screen"><div class="game-arena"><div><h2 id="game-topic"></h2><p id="game-description" style="opacity:0.8"></p></div><div class="question" id="game-question" style="font-size:1.5rem; font-weight:500; margin:30px 0 15px"></div><div class="options-grid" id="game-options"></div><div id="game-feedback" class="feedback" style="font-weight:bold"></div><div id="game-explanation" class="explanation-card"></div><button id="show-explanation-btn" style="background:#334155; margin-top:8px; display:none;">📖 Объяснение</button><div style="display:flex; justify-content:space-between; margin-top:30px"><button id="back-btn">← К темам</button><div>🏆 <span id="score">0</span> очков</div><button id="next-btn" class="btn-warning">Следующий →</button></div><div class="pagination" id="game-pagination"></div></div></section>
+
+    <section id="profile" class="screen">
+        <div class="glass-panel-modern" style="display: flex; flex-wrap: wrap; gap: 40px;">
+            <div style="flex:1; text-align: center;">
+                <div class="avatar-modern" style="width: 110px; height: 110px; font-size: 64px; margin: 0 auto 20px;">🎓</div>
+                <h2 id="profileName"></h2>
+                <p>⭐ Очки: <b id="profileScore">0</b></p>
+                <p>📈 Статус: <b id="profileLevel"></b></p>
+                <p>✅ Заданий решено: <b id="totalTasksDone">0</b></p>
+                <div id="achievementsList" style="margin-top: 24px;"></div>
+            </div>
+            <div style="flex:2"><h3>📊 Прогресс по темам</h3><div id="topicStatsList"></div></div>
+        </div>
+    </section>
+
+    <section id="lessons" class="screen"><div class="glass-panel-modern"><h2>📖 Короткие уроки</h2><p>Двоичный код, алгоритмы, логика — основы 5 класса простыми словами. Закрепи на практике!</p><button id="practiceFromLessons" class="btn-glow">🎮 Игровая тренировка</button></div></section>
+
+    <section id="admin" class="screen"><div class="glass-panel-modern"><h2>✏️ Редактор заданий (Админ-панель)</h2><select id="adminTopicSelect" style="padding:10px; margin:10px 0; border-radius:40px;"><option value="binary">Двоичная система</option><option value="algorithm">Алгоритмы</option><option value="logic">Логика</option><option value="coding">Кодирование</option><option value="hardware">Устройства ПК</option><option value="internet">Интернет</option></select><button id="addQuestionBtn" class="btn-glow">➕ Добавить вопрос</button><div id="questionsEditorList"></div><button id="saveAllQuestionsBtn" style="background:#facc15; color:#0f172a; margin-top:12px;">💾 Сохранить изменения</button><hr style="margin:24px 0;"><h3>👩‍🏫 Управление учителями</h3><input type="text" id="newTeacherName" placeholder="Логин учителя"><input type="password" id="newTeacherPass" placeholder="Пароль"><button id="createTeacherBtn">Создать</button><ul id="teachersList" style="margin-top:16px;"></ul></div></section>
+
+    <section id="teacher" class="screen"><div class="glass-panel-modern"><h2>👩‍🏫 Мой класс (Smart-класс)</h2><div style="display: flex; gap: 20px; flex-wrap: wrap; align-items:center;"><span class="code-chip" id="teacherClassCode"></span><button id="refreshClassCodeBtn" class="btn-glow">🔄 Новый код</button><input id="studentUsernameAdd" placeholder="Логин ученика"><button id="addStudentToClassBtn">➕ Добавить</button></div><div id="classStudentsList" style="margin-top: 30px;"></div><div id="teacherStats" style="background:#0f172a; border-radius: 28px; padding: 20px; margin-top: 25px;"></div></div></section>
+</div>
+
+<script>
+    // ---------- ИГРОВАЯ БАЗА (сохранение через localStorage) ----------
+    let gameData = {
+        binary: { title: "🔢 Двоичная система", questions: [{question:"8×8 пикселей (1 бит/пиксель) это? ", options:["8 байт","64 байта","16 байт"], correct:0, explanation:"64 бита = 8 байт"},{question:"16 уровней игры → сколько бит?", options:["2","4","8"], correct:1, explanation:"2⁴=16"},{question:"Двоичное 101 = ?", options:["5","6","4"], correct:0, explanation:"4+1=5"}] },
+        algorithm: { title: "🔄 Алгоритмы", questions: [{question:"Что первое в алгоритме чая?", options:["Заварка","Вскипятить","Сахар"], correct:0, explanation:"Сначала заварка"},{question:"Найти дешёвую игру — это?", options:["Сравнение","Случай","Угадай"], correct:0, explanation:"Сравнивать цены"}] },
+        logic: { title: "🧠 Логика", questions: [{question:"(true AND false) = ?", options:["true","false"], correct:1, explanation:"Ложь"},{question:"Если есть билет ИЛИ возраст<7, проход свободен. 9 лет, билета нет?", options:["Да","Нет"], correct:1, explanation:"Оба ложны"}] },
+        coding: { title: "✉️ Кодирование", questions: [{question:"ASCII A=65, C=?", options:["66","67","68"], correct:1, explanation:"67"},{question:"QR-код — это?", options:["Графическое кодирование","Рисунок"], correct:0, explanation:"Кодирует данные"}] },
+        hardware: { title: "💾 Устройства", questions: [{question:"Процессор — это...", options:["Мозг","Память","Батарея"], correct:0, explanation:"Выполняет операции"},{question:"RAM нужна для?", options:["Временных данных","Фото","Звука"], correct:0, explanation:"Оперативная память"}] },
+        internet: { title: "🌐 Интернет", questions: [{question:"Что такое пинг?", options:["Задержка","Скорость","Трафик"], correct:0, explanation:"Задержка ответа"},{question:"VPN нужен для?", options:["Шифрования","Ускорения"], correct:0, explanation:"Скрывает IP"}] }
+    };
+    let users = { admin: { password: "admin123", role: "admin", totalScore: 0, topics: {} }, teacher: { password: "teach123", role: "teacher", totalScore: 0, topics: {}, classCode: "SMART2025", studentIds: [] } };
+    let classCodes = { SMART2025: "teacher" };
+    let currentUser = null, currentRole = null;
+    let currentTopicKey = null, currentQIndex = 0, currentScore = 0, answeredLock = false;
+
+    function saveAll() { localStorage.setItem("umny_click_school_pro", JSON.stringify({ users, classCodes, gameData })); }
+    function loadData() {
+        let d = localStorage.getItem("umny_click_school_pro");
+        if(d) { let p = JSON.parse(d); users = p.users; classCodes = p.classCodes; if(p.gameData) gameData = p.gameData; }
+        for(let u in users) { if(!users[u].topics) users[u].topics = {}; if(users[u].totalScore === undefined) users[u].totalScore = 0; if(users[u].role === "teacher" && !users[u].studentIds) users[u].studentIds = []; }
+        if(!users.admin) users.admin = { password: "admin123", role: "admin", totalScore: 0, topics: {} };
+        if(!users.teacher) { users.teacher = { password: "teach123", role: "teacher", totalScore: 0, topics: {}, classCode: "SMART2025", studentIds: [] }; classCodes["SMART2025"] = "teacher"; }
+        saveAll();
+    }
+    loadData();
+
+    function updateUI() {
+        let logged = !!currentUser;
+        document.getElementById("authOpenBtn").style.display = logged ? "none" : "inline-block";
+        document.getElementById("logoutBtn").style.display = logged ? "inline-block" : "none";
+        if(logged) {
+            document.getElementById("userNameDisplay").innerText = currentUser;
+            document.getElementById("userAvatar").innerHTML = currentRole === "admin" ? "👑" : (currentRole==="teacher"?"👩‍🏫":"🧑‍🎓");
+            document.getElementById("roleBadge").style.display = "inline-block";
+            document.getElementById("roleBadge").innerText = currentRole === "admin" ? "Администратор" : (currentRole==="teacher"? "Учитель" : "Ученик");
+            document.getElementById("adminNavItem").style.display = currentRole === "admin" ? "list-item" : "none";
+            document.getElementById("teacherNavItem").style.display = currentRole === "teacher" ? "list-item" : "none";
+        } else {
+            document.getElementById("roleBadge").style.display = "none";
+            document.getElementById("adminNavItem").style.display = "none";
+            document.getElementById("teacherNavItem").style.display = "none";
+            document.getElementById("userAvatar").innerHTML = "👤";
+        }
+    }
+
+    function renderTopicsGrid() {
+        let grid = document.getElementById("topicsGrid");
+        if(!grid) return;
+        grid.innerHTML = "";
+        for(let key in gameData) {
+            let t = gameData[key];
+            let comp = currentUser ? (users[currentUser].topics[key]?.completedCount || 0) : 0;
+            let percent = (comp / t.questions.length)*100;
+            let icons = { binary:"🔢", algorithm:"🔄", logic:"🧠", coding:"✉️", hardware:"💾", internet:"🌐" };
+            let card = document.createElement("div"); card.className = "topic-card";
+            card.innerHTML = `<div class="topic-icon">${icons[key] || "📘"}</div><h3>${t.title}</h3><p>${t.questions.length} заданий • ${comp} решено</p><div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>`;
+            card.onclick = () => startGame(key);
+            grid.appendChild(card);
+        }
+    }
+    function startGame(topic) {
+        if(!currentUser) { alert("Войдите в профиль!"); showScreen("welcome"); return; }
+        currentTopicKey = topic;
+        currentQIndex = 0;
+        answeredLock = false;
+        currentScore = users[currentUser].totalScore || 0;
+        showScreen("game");
+        document.getElementById("game-topic").innerHTML = gameData[topic].title;
+        document.getElementById("game-description").innerHTML = "Выбери ответ, зарабатывай очки!";
+        loadQuestion();
+        updateGamePagination();
+        document.getElementById("score").innerText = currentScore;
+    }
+    function loadQuestion() {
+        let q = gameData[currentTopicKey].questions[currentQIndex];
+        document.getElementById("game-question").innerHTML = q.question;
+        let optsDiv = document.getElementById("game-options");
+        optsDiv.innerHTML = "";
+        q.options.forEach((opt,i)=>{
+            let btn = document.createElement("div"); btn.className = "opt-btn"; btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            optsDiv.appendChild(btn);
+        });
+        document.getElementById("game-feedback").innerHTML = "";
+        let expDiv = document.getElementById("game-explanation");
+        expDiv.innerHTML = q.explanation;
+        expDiv.classList.remove("show");
+        document.getElementById("show-explanation-btn").style.display = "block";
+        answeredLock = false;
+        document.querySelectorAll('.opt-btn').forEach(o=>o.style.pointerEvents="auto");
+    }
+    function checkAnswer(sel) {
+        if(answeredLock) return;
+        let q = gameData[currentTopicKey].questions[currentQIndex];
+        let btns = document.querySelectorAll('.opt-btn');
+        btns.forEach((btn,i)=>{ btn.style.pointerEvents="none"; if(i===q.correct) btn.classList.add("opt-correct"); if(i===sel && sel!==q.correct) btn.classList.add("opt-incorrect"); });
+        if(sel === q.correct){
+            document.getElementById("game-feedback").innerHTML = "✅ Верно! +10 очков!";
+            currentScore += 10;
+            document.getElementById("score").innerText = currentScore;
+            let u = users[currentUser];
+            if(!u.topics[currentTopicKey]) u.topics[currentTopicKey] = { completedCount:0, correctIndices:[] };
+            let set = new Set(u.topics[currentTopicKey].correctIndices || []);
+            if(!set.has(currentQIndex)){ set.add(currentQIndex); u.topics[currentTopicKey].correctIndices = Array.from(set); u.topics[currentTopicKey].completedCount = set.size; }
+            u.totalScore = currentScore;
+            saveAll();
+            updateProfileUI();
+        } else {
+            document.getElementById("game-feedback").innerHTML = "❌ Неверно! Изучи объяснение ниже.";
+            document.getElementById("game-explanation").classList.add("show");
+            document.getElementById("show-explanation-btn").style.display = "none";
+        }
+        answeredLock = true;
+    }
+    function nextQuestion() {
+        if(currentQIndex+1 < gameData[currentTopicKey].questions.length) { currentQIndex++; loadQuestion(); updateGamePagination(); }
+        else { alert("🎉 Тема пройдена! Молодец!"); showScreen("topics"); renderTopicsGrid(); }
+    }
+    function updateGamePagination() {
+        let pag = document.getElementById("game-pagination"); pag.innerHTML = "";
+        for(let i=0;i<gameData[currentTopicKey].questions.length;i++){
+            let dot = document.createElement("div"); dot.className = "page-dot"+(i===currentQIndex?" active":"");
+            dot.innerText = i+1;
+            dot.onclick = ()=>{ if(!answeredLock && i!==currentQIndex) { currentQIndex=i; loadQuestion(); updateGamePagination(); } };
+            pag.appendChild(dot);
+        }
+    }
+    function updateProfileUI() {
+        if(!currentUser) return;
+        let u = users[currentUser];
+        document.getElementById("profileName").innerText = currentUser;
+        document.getElementById("profileScore").innerText = u.totalScore;
+        let totalTasks = 0, topicsDone = 0;
+        for(let t in gameData){ let cnt = u.topics[t]?.completedCount||0; totalTasks+=cnt; if(cnt===gameData[t].questions.length) topicsDone++; }
+        document.getElementById("totalTasksDone").innerText = totalTasks;
+        let level = u.totalScore>=200?"🏆 Эксперт информатики":(u.totalScore>=80?"📚 Знаток":"🌱 Новичок");
+        document.getElementById("profileLevel").innerHTML = level;
+        let ach = `<div>🏅 Решено заданий: ${totalTasks}</div><div>🎯 Изучено тем: ${topicsDone}/6</div>`;
+        document.getElementById("achievementsList").innerHTML = ach;
+        let stats = "";
+        for(let t in gameData) stats += `<div style="margin:8px 0; background:#0f172a; padding:8px 16px; border-radius:60px">${gameData[t].title}: ${u.topics[t]?.completedCount||0}/${gameData[t].questions.length} ✅</div>`;
+        document.getElementById("topicStatsList").innerHTML = stats;
+    }
+    function renderAdminEditor(){
+        if(currentRole !== "admin") return;
+        let topic = document.getElementById("adminTopicSelect").value;
+        let qs = gameData[topic].questions;
+        let container = document.getElementById("questionsEditorList");
+        container.innerHTML = qs.map((q,idx)=>`
+            <div class="question-editor" style="background:#0f172a; border-radius:28px; padding:16px; margin-bottom:16px">
+                <input id="q_${idx}_text" value="${escapeHtml(q.question)}" style="width:100%">
+                <div>${q.options.map((opt,oidx)=>`<input id="q_${idx}_opt_${oidx}" value="${escapeHtml(opt)}" style="width:30%">`).join('')}</div>
+                <select id="q_${idx}_correct"><option ${q.correct===0?"selected":""}>0</option><option ${q.correct===1?"selected":""}>1</option><option ${q.correct===2?"selected":""}>2</option></select>
+                <input id="q_${idx}_expl" value="${escapeHtml(q.explanation)}" style="width:70%">
+                <button class="btn-danger" onclick="window.deleteQuestionTemp(${idx})">🗑️ Удалить</button>
+            </div>
+        `).join('');
+        window.deleteQuestionTemp = (idx)=>{ if(currentRole==="admin"){ gameData[topic].questions.splice(idx,1); saveAll(); renderAdminEditor(); } };
+        document.getElementById("saveAllQuestionsBtn").onclick = ()=>{
+            if(currentRole!=="admin") return;
+            for(let i=0;i<qs.length;i++){
+                let txt = document.getElementById(`q_${i}_text`)?.value; if(txt) qs[i].question = txt;
+                let opts = []; for(let o=0;o<3;o++){ let v = document.getElementById(`q_${i}_opt_${o}`)?.value; if(v) opts.push(v); } if(opts.length) qs[i].options = opts;
+                let cor = document.getElementById(`q_${i}_correct`)?.value; if(cor) qs[i].correct = parseInt(cor);
+                let exp = document.getElementById(`q_${i}_expl`)?.value; if(exp) qs[i].explanation = exp;
+            }
+            saveAll(); alert("Изменения сохранены!");
+        };
+    }
+    function escapeHtml(s){ return String(s).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id==="topics") renderTopicsGrid();
+        if(id==="profile") updateProfileUI();
+        if(id==="admin" && currentRole==="admin") { renderAdminEditor(); let list = Object.entries(users).filter(([_,u])=>u.role==="teacher").map(([l])=>`<li style="margin:8px 0">${l} <button onclick="deleteTeacherNow('${l}')">❌ Удалить</button></li>`).join(''); document.getElementById("teachersList").innerHTML = list; window.deleteTeacherNow = (l)=>{ if(currentRole==="admin"){ delete users[l]; saveAll(); showScreen("admin"); } }; document.getElementById("createTeacherBtn").onclick = ()=>{ let n = document.getElementById("newTeacherName").value.trim(); let p = document.getElementById("newTeacherPass").value; if(n && p && !users[n]){ users[n] = { password:p, role:"teacher", totalScore:0, topics:{}, studentIds:[] }; saveAll(); showScreen("admin"); alert("Учитель создан"); } }; }
+        if(id==="teacher" && currentRole==="teacher") renderTeacherPanel();
+    }
+    function renderTeacherPanel(){
+        let t = users[currentUser];
+        document.getElementById("teacherClassCode").innerText = t.classCode || "—";
+        let students = (t.studentIds || []).map(login=>users[login]).filter(s=>s);
+        let html = students.map(s=>`<div class="student-card-neo"><div style="display:flex; align-items:center; gap:12px;"><div class="avatar-modern" style="width:38px; height:38px; font-size:18px;">🧑‍🎓</div><div><b>${s.login}</b> | ⭐ ${s.totalScore} очков</div></div><button class="expand-btn" onclick="toggleDetail('${s.login}')">📊 Детали</button><div id="det_${s.login}" style="display:none; width:100%; margin-top:12px">${renderStudentDetailed(s)}</div></div>`).join("");
+        document.getElementById("classStudentsList").innerHTML = html || "<p style='padding:20px'>Нет учеников. Добавьте по логину.</p>";
+        window.toggleDetail = (lg)=>{ let d = document.getElementById(`det_${lg}`); if(d) d.style.display = d.style.display==="none"?"block":"none"; };
+        document.getElementById("refreshClassCodeBtn").onclick = ()=>{ let code = Math.random().toString(36).slice(2,8).toUpperCase(); t.classCode = code; classCodes[code]=currentUser; saveAll(); renderTeacherPanel(); };
+        document.getElementById("addStudentToClassBtn").onclick = ()=>{ let sname = document.getElementById("studentUsernameAdd").value.trim(); if(users[sname] && users[sname].role==="student"){ if(!t.studentIds.includes(sname)) t.studentIds.push(sname); users[sname].teacherId = currentUser; saveAll(); renderTeacherPanel(); alert("Ученик добавлен в класс"); } else alert("Ученик не найден"); };
+        let avg = students.reduce((a,b)=>a+b.totalScore,0)/Math.max(1,students.length);
+        document.getElementById("teacherStats").innerHTML = `<div>📊 Всего учеников: ${students.length}, средний балл: ${Math.round(avg)}</div><div>🏆 Лучший результат: ${Math.max(...students.map(s=>s.totalScore),0)} очков</div>`;
+    }
+    function renderStudentDetailed(s){ let txt=""; for(let t in gameData){ let done = s.topics[t]?.completedCount||0; txt+=`${gameData[t].title}: ${done}/${gameData[t].questions.length}<br>`; } return `<b>${s.login}</b><br>${txt}🎯 Всего очков: ${s.totalScore}`; }
+
+    // Аутентификация
+    document.getElementById("doLoginBtn").onclick = ()=>{
+        let login = document.getElementById("loginUsername").value.trim();
+        let pass = document.getElementById("loginPassword").value;
+        if(users[login] && users[login].password === pass){
+            currentUser = login; currentRole = users[login].role;
+            updateUI(); showScreen("topics"); renderTopicsGrid();
+        } else document.getElementById("authError").innerText = "Неверный логин/пароль";
+    };
+    document.getElementById("doRegisterBtn").onclick = ()=>{
+        let login = document.getElementById("loginUsername").value.trim();
+        let pass = document.getElementById("loginPassword").value;
+        if(!login || pass.length<3) { document.getElementById("authError").innerText = "Логин и пароль (минимум 3 символа)"; return; }
+        if(users[login]) { document.getElementById("authError").innerText = "Пользователь уже существует"; return; }
+        users[login] = { password: pass, role: "student", totalScore: 0, topics: {} };
+        saveAll();
+        currentUser = login; currentRole = "student";
+        updateUI(); showScreen("topics"); renderTopicsGrid();
+    };
+    document.getElementById("logoutBtn").onclick = ()=>{ currentUser=null; currentRole=null; updateUI(); showScreen("welcome"); };
+    document.getElementById("back-btn").onclick = ()=>showScreen("topics");
+    document.getElementById("next-btn").onclick = nextQuestion;
+    document.getElementById("show-explanation-btn").onclick = function(){ document.getElementById("game-explanation").classList.add("show"); this.style.display="none"; };
+    document.getElementById("practiceFromLessons").onclick = ()=>showScreen("topics");
+    document.getElementById("authOpenBtn").onclick = ()=>showScreen("welcome");
+    document.querySelectorAll('.nav-link').forEach(link=>link.addEventListener('click',(e)=>{
+        let scr = link.getAttribute('data-screen');
+        if((scr==="topics"||scr==="profile") && !currentUser){ alert("Войдите в аккаунт!"); showScreen("welcome"); return; }
+        if(scr==="admin" && currentRole!=="admin"){ alert("Только администратор"); return; }
+        if(scr==="teacher" && currentRole!=="teacher"){ alert("Доступ для учителей"); return; }
+        showScreen(scr);
+    }));
+    document.getElementById("addQuestionBtn").onclick = ()=>{ if(currentRole==="admin"){ let top = document.getElementById("adminTopicSelect").value; gameData[top].questions.push({question:"Новый вопрос", options:["А","Б","В"], correct:0, explanation:"Напишите объяснение"}); saveAll(); renderAdminEditor(); } };
+    updateUI(); showScreen("welcome");
+</script>
+</body>
+</html>
